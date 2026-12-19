@@ -1,0 +1,491 @@
+// RedTeamDeck — full data model
+// NOTE: SQLite connector => no Json/enum scalar types; JSON payloads are stored as String.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./development.db"
+}
+
+// ---------- Auth ----------
+// Login-free platform: a single shared operator profile (auto-provisioned),
+// plus synthetic leaderboard rivals. No sessions, no passwords, no login UI.
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  displayName  String
+  role         String   @default("student") // student | admin
+  xp           Int      @default(0)
+  isSynthetic  Boolean  @default(false) // seeded rival, not a real login
+  createdAt    DateTime @default(now())
+  lastSeenAt   DateTime @default(now())
+}
+
+// ---------- Academy ----------
+
+model Path {
+  id    Int    @id @default(autoincrement())
+  slug  String @unique // e.g. web-exploitation
+  name  String
+  tagline    String
+  description String
+  icon  String // lucide icon key
+  order Int    @default(0)
+  courses Course[]
+}
+
+model Course {
+  id     Int     @id @default(autoincrement())
+  slug   String  @unique // e.g. WEB-401
+  pathId Int
+  path   Path   @relation(fields: [pathId], references: [id])
+  code   String // display code
+  title  String
+  level  String // easy | medium | hard | insane
+  summary String
+  hours  Int    @default(4)
+  order  Int    @default(0)
+
+  lessons     Lesson[]
+  assessment  Assessment?
+}
+
+model Lesson {
+  id        String  @id // e.g. WEB-401-L2
+  courseId  Int
+  course    Course  @relation(fields: [courseId], references: [id])
+  idx       Int // 1..4
+  title     String
+  brief     String // one-line objective
+  theory    String // JSON: blocks [{type: para|code|list|table|callout, ...}] — public
+  task      String // JSON: { prompt, format, example } — public
+  answer    String // JSON: { type: flag|mcq|input|multi, accepted: [...], explain } — SERVER ONLY
+  hints     String // JSON: [string, string, string]
+  xp        Int     @default(100)
+  minutes   Int     @default(25)
+  guidewalk String // JSON: steps [] shown in Guided mode
+}
+
+model Assessment {
+  id        Int     @id @default(autoincrement())
+  courseId  Int     @unique
+  course    Course  @relation(fields: [courseId], references: [id])
+  title     String
+  questions String // JSON: [{q, options[], multi?}] — public
+  answers   String // JSON: [{idx or idxs, why}] — SERVER ONLY
+  passScore Int     @default(4) // out of 5
+  xp        Int     @default(150)
+}
+
+model LessonProgress {
+  id          String   @id // userId:lessonId
+  userId      String
+  lessonId    String
+  mode        String   @default("standard") // guided | standard | pro
+  completed   Boolean  @default(false)
+  hintsUsed   Int      @default(0)
+  xpAwarded   Int      @default(0)
+  attempts    Int      @default(0)
+  startedAt   DateTime @default(now())
+  completedAt DateTime?
+
+  @@index([userId])
+}
+
+model AssessmentProgress {
+  id         Int      @id @default(autoincrement())
+  userId     String
+  courseId   Int
+  score      Int
+  passed     Boolean
+  attempts   Int      @default(1)
+  xpAwarded   Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, courseId])
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  userId    String
+  refType   String // lesson | ctf | machine | bounty
+  refId     String
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, refType, refId])
+  @@index([userId])
+}
+
+// ---------- Workbenches (7) ----------
+
+model Workbench {
+  id      Int    @id @default(autoincrement())
+  slug    String @unique // terminal | repeater | patcher | opsec | purple | soceng | binary
+  name    String
+  tagline String
+  icon    String
+  order   Int    @default(0)
+}
+
+model WorkbenchTask {
+  id            String @id // e.g. TERM-1
+  workbenchSlug String
+  idx           Int
+  title         String
+  brief         String
+  setup         String // JSON: public tool config (scenario for terminal, code for patcher, request for repeater...)
+  check         String // JSON: server-side grader spec — SERVER ONLY
+  hints         String // JSON [string]
+  xp            Int    @default(120)
+
+  @@index([workbenchSlug])
+}
+
+model WorkbenchSolve {
+  id         Int      @id @default(autoincrement())
+  userId     String
+  taskId     String
+  xpAwarded  Int      @default(0)
+  solvedAt   DateTime @default(now())
+
+  @@unique([userId, taskId])
+}
+
+// ---------- CTF Arena ----------
+
+model CtfChallenge {
+  id         Int     @id @default(autoincrement())
+  slug       String  @unique
+  category   String // web | crypto | forensics | reversing | pwn | osint | misc
+  title      String
+  points     Int
+  difficulty String // easy | medium | hard | insane
+  statement  String // markdown-ish public statement
+  artifacts  String // JSON: [{name, body}] simulated files — public
+  hints      String // JSON [string]
+  flag       String // SERVER ONLY
+  writeup    String // SERVER ONLY (unlocked after solve)
+  author     String @default("RED Crew")
+  solves     Int    @default(0)
+  order      Int    @default(0)
+}
+
+model CtfSolve {
+  id          Int      @id @default(autoincrement())
+  userId      String
+  challengeSlug String
+  xpAwarded   Int      @default(0)
+  isBlood      Boolean  @default(false)
+  solvedAt     DateTime @default(now())
+
+  @@unique([userId, challengeSlug])
+}
+
+model CtfMachine {
+  id         Int     @id @default(autoincrement())
+  slug       String  @unique
+  name       String
+  difficulty String
+  points     Int
+  brief      String
+  os         String // Linux | Windows
+  attackPath String // public description of the scenario
+  stages     String // JSON: [{stage, name, prompt, flag}] — flag SERVER ONLY
+  writeup    String // SERVER ONLY (unlocked after all stages)
+  solves     Int    @default(0)
+  order      Int    @default(0)
+}
+
+model MachineStageSolve {
+  id          Int      @id @default(autoincrement())
+  userId      String
+  machineSlug String
+  stageIdx    Int
+  xpAwarded   Int      @default(0)
+  isBlood      Boolean  @default(false)
+  solvedAt     DateTime @default(now())
+
+  @@unique([userId, machineSlug, stageIdx])
+}
+
+// ---------- Bug Bounty Hub ----------
+
+model BountyProgram {
+  id       Int    @id @default(autoincrement())
+  slug     String @unique
+  name     String
+  vendor   String
+  brief    String
+  policy   String // responsible disclosure text
+  scope    String // JSON: { inScope: [{target, notes}], outOfScope: [] }
+  rewards  String // JSON: { low, medium, high, critical }
+  order    Int    @default(0)
+}
+
+model BountyBug {
+  id           Int    @id @default(autoincrement())
+  programSlug  String
+  key          String // e.g. SHOP-104
+  title        String
+  bugType      String // e.g. SQL Injection
+  endpoint     String
+  severity     String
+  vector       String
+  description  String
+  disposition  String // valid | duplicate | out-of-scope — SERVER ONLY
+  evidenceHint String // what a good report must mention — SERVER ONLY
+  reward       Int    @default(0)
+
+  @@unique([programSlug, key])
+  @@index([programSlug])
+}
+
+model BountyReport {
+  id          Int      @id @default(autoincrement())
+  userId      String
+  programSlug String
+  bugKey      String? // matched planted bug when applicable
+  submittedType String
+  endpoint     String
+  vector       String
+  description  String
+  status       String // triaged-valid | duplicate | out-of-scope | needs-revision
+  triageReason String
+  reward       Int    @default(0)
+  xpAwarded    Int     @default(0)
+  createdAt    DateTime @default(now())
+  triagedAt    DateTime?
+
+  @@index([userId])
+  @@index([programSlug])
+}
+
+// ---------- GAUNTLET-100 ----------
+
+model GauntletItem {
+  id       Int    @id // 1..100
+  category String // 10 categories x 10
+  title    String
+  prompt   String
+  answer   String // JSON: { type, accepted: [...] } — SERVER ONLY
+  points   Int    @default(50)
+  difficulty String
+}
+
+model GauntletSolve {
+  id      Int      @id @default(autoincrement())
+  userId  String
+  itemId  Int
+  solvedAt DateTime @default(now())
+
+  @@unique([userId, itemId])
+}
+
+// ---------- Exam Center (8 certifications incl. the 100-question AOC-900 advanced cert) ----------
+
+model Exam {
+  id          Int    @id @default(autoincrement())
+  slug        String @unique // red-101 | ... | gov-701 | aoc-900
+  name        String
+  cert       String // certification title awarded on pass
+  level       String // easy | medium | hard | insane
+  brief       String
+  durationMin Int    @default(45)
+  passPct     Int    @default(70)
+  xp          Int    @default(500)
+  order       Int    @default(0)
+}
+
+model ExamQuestion {
+  id         Int     @id @default(autoincrement())
+  examSlug   String
+  idx        Int // 1..N
+  type       String // mcq | multi | scenario | practical
+  domain     String // syllabus domain chip
+  points     Int     @default(10)
+  prompt     String // public
+  options    String? // JSON [string] — public (mcq / multi / scenario-mcq)
+  scenario   String? // JSON {brief, artifacts:[{name,body}], task, format} — public, scenario only
+  practical  String? // JSON {brief, task, format, env:{host,user,files,commands,systems?}} — public lab console, practical only
+  answer     String // SERVER ONLY: {type: mcq|multi|input|contains, idx?/idxs?/accepted?, explain}
+
+  @@unique([examSlug, idx])
+  @@index([examSlug])
+}
+
+model ExamAttempt {
+  id          Int       @id @default(autoincrement())
+  userId      String
+  examSlug    String
+  startedAt   DateTime  @default(now())
+  endsAt      DateTime
+  submittedAt DateTime?
+  score       Int       @default(0)
+  maxScore    Int       @default(0)
+  passed      Boolean   @default(false)
+  xpAwarded   Int       @default(0)
+
+  @@index([userId, examSlug])
+}
+
+model ExamResponse {
+  id        Int      @id @default(autoincrement())
+  attemptId Int
+  idx       Int
+  value     String // JSON-encoded submission: number | number[] | string
+  correct   Boolean?
+  points    Int      @default(0)
+
+  @@unique([attemptId, idx])
+  @@index([attemptId])
+}
+
+// ---------- Training Labs catalog ----------
+// EVERY practical module on the platform (7 workbenches, CTF arena, machine range,
+// bounty range, gauntlet drills, certification exams) is registered here as a
+// training lab with learning metadata — skills you practice and the Academy
+// courses that teach the underlying theory — so the /labs hub and the
+// course <-> lab cross-links stay fully DB-driven.
+
+model LabModule {
+  id             Int    @id @default(autoincrement())
+  slug           String @unique // terminal | repeater | ... | ctf-arena | ctf-machines | bounty | gauntlet | exam-red-101 ...
+  moduleType     String // workbench | arena | machines | bounty | gauntlet | exam
+  group          String // workbench | arena | bounty | drills | certify — display grouping on /labs
+  name           String
+  brief          String
+  icon           String // lucide icon key
+  difficulty     String // easy | medium | hard | insane | mixed
+  skills         String // JSON [string] — what you practice in this lab (public)
+  relatedCourses String // JSON [{slug, code, title}] — learn-first links into the Academy (public)
+  href           String // route to enter the lab
+  order          Int    @default(0)
+}
+
+// ---------- Real-World Intel Center ----------
+// Case files of REAL, publicly-reported breaches — how attackers actually got in.
+// All content is public teaching material sourced from vendor post-mortems, SEC
+// filings, CISA advisories and quality security journalism (sources stored per
+// case). Comprehension quizzes are server-graded (answers never ship to client).
+
+model IntelCase {
+  id          Int    @id @default(autoincrement())
+  slug        String @unique // e.g. mgm-2023
+  title       String
+  company     String
+  year        Int
+  sector      String
+  actor       String // threat actor / group
+  motive      String
+  severity    String // critical | high | medium
+  summary     String // what happened, 2-4 sentences
+  entryVector String // the initial access, one line
+  timeline    String // JSON [{date, event}] — public
+  attackPath  String // JSON [{phase, tactic, technique, attackId, detail}] — public teaching content
+  impact      String // quantified business impact
+  detection   String // JSON [string] — purple-team lessons: what would have caught it
+  trainLinks  String // JSON [{label, href}] — platform labs to practice the technique
+  learnLinks  String // JSON [{code, title, href}] — Academy courses that teach it
+  sources     String // JSON [{label, url}] — real public reporting
+  tags        String // JSON [string]
+  order       Int    @default(0)
+}
+
+model IntelQuiz {
+  id       Int    @id @default(autoincrement())
+  caseSlug String @unique
+  question String // public
+  options  String // JSON [string] — public
+  answer   Int    // SERVER ONLY: correct option index
+  explain  String // SERVER ONLY: revealed after solving
+  xp       Int    @default(60)
+}
+
+model IntelQuizSolve {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  caseSlug  String
+  xpAwarded Int      @default(0)
+  solvedAt  DateTime @default(now())
+
+  @@unique([userId, caseSlug])
+}
+
+// Bulletins synced by the AI Intel Agent from live internet reporting.
+model IntelBulletin {
+  id       Int      @id @default(autoincrement())
+  url      String   @unique // dedupe key
+  title    String
+  summary  String
+  source   String // publisher / host
+  category String // breach | cve | tooling | report
+  severity String // critical | high | medium | low
+  syncedAt DateTime @default(now())
+}
+
+// ---------- VAPT Engagement Simulator ----------
+// A full simulated external+internal pentest engagement against a synthetic
+// company — the professional VAPT workflow from scoping to report. Phases are
+// story-driven; every phase's grader spec is SERVER ONLY.
+
+model VaptPhase {
+  id        String @id // VAPT-1 .. VAPT-6
+  idx       Int
+  title     String
+  brief     String
+  scenario  String // JSON: public artifacts [{name, body}] — SOW, tool outputs, transcripts
+  questions String // JSON [{id, prompt, type: mcq|multi|order, options[]}] — public
+  answers   String // JSON [{id, correct: number|number[]|number[], explain}] — SERVER ONLY
+  xp        Int    @default(120)
+}
+
+model VaptProgress {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  phaseId   String
+  score     Int // points earned
+  maxScore  Int
+  passed    Boolean
+  answers   String // JSON — graded per-question results for the engagement report
+  xpAwarded Int      @default(0)
+  solvedAt  DateTime @default(now())
+
+  @@unique([userId, phaseId])
+}
+
+// ---------- Bug Bounty Playbook ----------
+// How bug bounty actually works — the full operator lifecycle, DB-driven,
+// each step cross-linked to the platform's practice surfaces and real
+// public program/reporting references.
+
+model BountyPlaybook {
+  id          Int    @id @default(autoincrement())
+  slug        String @unique
+  step        Int // 1..8
+  title       String
+  brief       String
+  body        String // JSON: blocks [{type: para|list|callout|table, ...}] — public
+  practiceLinks String // JSON [{label, href}] — train it here on the platform
+  realRefs    String // JSON [{label, url}] — real public references
+  xp          Int    @default(0) // informational module, no grading
+}
+
+// ---------- XP ledger (idempotency) ----------
+
+model XpLedger {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  idemKey   String   @unique // e.g. lesson:WEB-401-L2:user42
+  amount    Int
+  reason    String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
