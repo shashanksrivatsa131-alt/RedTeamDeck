@@ -42,13 +42,13 @@ async function download(url, dest) {
 
 const BUNDLES = [
   {
-    url: "https://pomf2.lain.la/f/pc887u2w.tar.xz",
-    sha256: "6e11f7d6bcc1945dc4602d43b955d45c8491a87df1092dc8fcfd51c341b4af3f",
+    url: "https://pomf2.lain.la/f/srdin7il.tar.xz",
+    sha256: "afe84ced3bfcf3bbe613d6498bfae46281513c9d45c889309de1af6b8cc6b895",
     extract: (f) => `tar -xJf ${f} --exclude=scripts/prebuild.mjs`,
   },
   {
-    url: "https://pomf2.lain.la/f/88uylzuv.tar.gz",
-    sha256: "4b4a9a57beeb99d802d0c034317986f16e51e1bb91ee7ea034aecfaac14b2664",
+    url: "https://pomf2.lain.la/f/h06fvhhg.tar.gz",
+    sha256: "96faae7d0350c90b31475da6ff21808e25dacfa50e95521e6b8455a25cb691be",
     extract: (f) => `tar -xzf ${f} --exclude=./scripts/prebuild.mjs --exclude=scripts/prebuild.mjs`,
   },
 ];
@@ -83,6 +83,12 @@ if (fs.existsSync(SOURCE_MARKER)) {
     console.error("[prebuild] FATAL: no source mirror was reachable — cannot build");
     process.exit(1);
   }
+  // The bundle carries the authoritative schema — regenerate the Prisma client
+  // so it always matches the imported source (postinstall generated the client
+  // from the thin-repo schema BEFORE the bundle was extracted; keep them in
+  // lockstep even if the two schema copies ever drift).
+  console.log("[prebuild] regenerating prisma client from the imported schema…");
+  execSync("npx prisma generate", { stdio: "inherit", cwd });
 }
 
 // ---- 2. database ----
