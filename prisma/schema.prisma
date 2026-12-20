@@ -40,8 +40,8 @@ model Path {
 }
 
 model Course {
-  id     Int     @id @default(autoincrement())
-  slug   String  @unique // e.g. WEB-401
+  id     Int    @id @default(autoincrement())
+  slug   String @unique // e.g. WEB-401
   pathId Int
   path   Path   @relation(fields: [pathId], references: [id])
   code   String // display code
@@ -163,7 +163,7 @@ model WorkbenchSolve {
 model CtfChallenge {
   id         Int     @id @default(autoincrement())
   slug       String  @unique
-  category   String // web | crypto | forensics | reversing | pwn | osint | misc
+  category   String // web | crypto | forensics | reversing | pwn | osint | mobile | cloud | misc
   title      String
   points     Int
   difficulty String // easy | medium | hard | insane
@@ -173,8 +173,8 @@ model CtfChallenge {
   flag       String // SERVER ONLY
   writeup    String // SERVER ONLY (unlocked after solve)
   author     String @default("RED Crew")
-  solves     Int    @default(0)
-  order      Int    @default(0)
+  solves     Int     @default(0)
+  order      Int     @default(0)
 }
 
 model CtfSolve {
@@ -189,8 +189,8 @@ model CtfSolve {
 }
 
 model CtfMachine {
-  id         Int     @id @default(autoincrement())
-  slug       String  @unique
+  id         Int    @id @default(autoincrement())
+  slug       String @unique
   name       String
   difficulty String
   points     Int
@@ -204,13 +204,13 @@ model CtfMachine {
 }
 
 model MachineStageSolve {
-  id          Int      @id @default(autoincrement())
-  userId      String
+  id         Int      @id @default(autoincrement())
+  userId     String
   machineSlug String
-  stageIdx    Int
+  stageIdx   Int
   xpAwarded   Int      @default(0)
-  isBlood      Boolean  @default(false)
-  solvedAt     DateTime @default(now())
+  isBlood     Boolean  @default(false)
+  solvedAt    DateTime @default(now())
 
   @@unique([userId, machineSlug, stageIdx])
 }
@@ -259,7 +259,7 @@ model BountyReport {
   status       String // triaged-valid | duplicate | out-of-scope | needs-revision
   triageReason String
   reward       Int    @default(0)
-  xpAwarded    Int     @default(0)
+  xpAwarded    Int    @default(0)
   createdAt    DateTime @default(now())
   triagedAt    DateTime?
 
@@ -288,11 +288,11 @@ model GauntletSolve {
   @@unique([userId, itemId])
 }
 
-// ---------- Exam Center (8 certifications incl. the 100-question AOC-900 advanced cert) ----------
+// ---------- Exam Center (9 certifications incl. the 100-question AOC-900 capstone) ----------
 
 model Exam {
   id          Int    @id @default(autoincrement())
-  slug        String @unique // red-101 | ... | gov-701 | aoc-900
+  slug        String @unique // red-101 | ... | gov-701 | mob-801 | aoc-900
   name        String
   cert       String // certification title awarded on pass
   level       String // easy | medium | hard | insane
@@ -487,5 +487,34 @@ model XpLedger {
   reason    String
   createdAt DateTime @default(now())
 
+  @@index([userId])
+}
+
+// ---------- Achievements ----------
+// The catalog is DB-driven (seeded from src/lib/achievements.ts ACHIEVEMENTS),
+// unlocked rows live in UserAchievement. Bonus XP flows through the XpLedger
+// with idemKey `ach:<achievementId>` so unlocks are idempotent too.
+
+model Achievement {
+  id          String @id // e.g. first-blood
+  title       String
+  description String
+  icon        String // lucide icon key
+  category    String // progression | workbench | ctf | bounty | drills | certify | intel | xp | daily
+  tier        String // bronze | silver | gold | platinum
+  xp          Int    @default(0) // bonus XP awarded on unlock
+  order       Int    @default(0)
+
+  unlocks     UserAchievement[]
+}
+
+model UserAchievement {
+  id            Int         @id @default(autoincrement())
+  userId        String
+  achievementId String
+  achievement   Achievement @relation(fields: [achievementId], references: [id])
+  unlockedAt    DateTime    @default(now())
+
+  @@unique([userId, achievementId])
   @@index([userId])
 }
