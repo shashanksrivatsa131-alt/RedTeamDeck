@@ -1,8 +1,8 @@
 {
   "name": "redteamdeck",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "RedTeamDeck — OffSec simulator: offensive security training platform (academy, workbenches, CTF arena, exams, bug bounty hub)",
+  "description": "RedTeamDeck — OffSec simulator v3: offensive security training platform (11-path academy, 9 certifications incl. the AOC-900 all-domain capstone, 7 workbenches, CTF arena, bounty hub, achievements + daily ops)",
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0 --port 3000",
     "build": "node scripts/prebuild.mjs && next build",
@@ -15,12 +15,11 @@
     "db:reset": "prisma db push --force-reset && tsx prisma/seed.ts",
     "test:audit": "tsx scripts/audit.ts"
   },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
-  },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
     "@prisma/client": "^6.19.3",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
     "cmdk": "^1.1.1",
     "lucide-react": "^1.87.0",
     "monaco-editor": "0.58.0",
@@ -29,8 +28,6 @@
     "prisma": "^6.19.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "xterm": "^5.3.0",
-    "xterm-addon-fit": "^0.8.0",
     "z-ai-web-dev-sdk": "^0.0.18"
   },
   "devDependencies": {
