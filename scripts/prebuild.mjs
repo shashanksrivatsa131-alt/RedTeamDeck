@@ -40,15 +40,16 @@ async function download(url, dest) {
   fs.writeFileSync(dest, Buffer.from(await res.arrayBuffer()));
 }
 
+// v4 source bundles — Model Council + AI & LLM Red Team path
 const BUNDLES = [
   {
-    url: "https://pomf2.lain.la/f/srdin7il.tar.xz",
-    sha256: "afe84ced3bfcf3bbe613d6498bfae46281513c9d45c889309de1af6b8cc6b895",
+    url: "https://pomf2.lain.la/f/pl2clp0m.tar.xz",
+    sha256: "96f66fb48fe95a423274cb10dc3110b8ef383a585691a3e38211a17bd15e6bbb",
     extract: (f) => `tar -xJf ${f} --exclude=scripts/prebuild.mjs`,
   },
   {
-    url: "https://pomf2.lain.la/f/h06fvhhg.tar.gz",
-    sha256: "96faae7d0350c90b31475da6ff21808e25dacfa50e95521e6b8455a25cb691be",
+    url: "https://pomf2.lain.la/f/rff0iv8v.tar.gz",
+    sha256: "4aab1bf804c8b0e9a54834d906d28b8dea9856ec312e5f9f438f7170b981b97f",
     extract: (f) => `tar -xzf ${f} --exclude=./scripts/prebuild.mjs --exclude=scripts/prebuild.mjs`,
   },
 ];
