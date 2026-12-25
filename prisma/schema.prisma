@@ -104,7 +104,7 @@ model AssessmentProgress {
   score      Int
   passed     Boolean
   attempts   Int      @default(1)
-  xpAwarded   Int      @default(0)
+  xpAwarded   Int     @default(0)
   createdAt  DateTime @default(now())
 
   @@unique([userId, courseId])
@@ -163,7 +163,7 @@ model WorkbenchSolve {
 model CtfChallenge {
   id         Int     @id @default(autoincrement())
   slug       String  @unique
-  category   String // web | crypto | forensics | reversing | pwn | osint | mobile | cloud | misc
+  category   String // web | crypto | forensics | reversing | pwn | osint | misc
   title      String
   points     Int
   difficulty String // easy | medium | hard | insane
@@ -199,18 +199,18 @@ model CtfMachine {
   attackPath String // public description of the scenario
   stages     String // JSON: [{stage, name, prompt, flag}] — flag SERVER ONLY
   writeup    String // SERVER ONLY (unlocked after all stages)
-  solves     Int     @default(0)
-  order      Int     @default(0)
+  solves     Int    @default(0)
+  order      Int    @default(0)
 }
 
 model MachineStageSolve {
-  id          Int      @id @default(autoincrement())
-  userId      String
+  id         Int      @id @default(autoincrement())
+  userId     String
   machineSlug String
-  stageIdx    Int
-  xpAwarded   Int      @default(0)
-  isBlood     Boolean  @default(false)
-  solvedAt    DateTime @default(now())
+  stageIdx   Int
+  xpAwarded  Int      @default(0)
+  isBlood    Boolean  @default(false)
+  solvedAt   DateTime @default(now())
 
   @@unique([userId, machineSlug, stageIdx])
 }
@@ -237,7 +237,7 @@ model BountyBug {
   bugType      String // e.g. SQL Injection
   endpoint     String
   severity     String
-  vector       String
+  vector        String
   description  String
   disposition  String // valid | duplicate | out-of-scope — SERVER ONLY
   evidenceHint String // what a good report must mention — SERVER ONLY
@@ -258,8 +258,8 @@ model BountyReport {
   description  String
   status       String // triaged-valid | duplicate | out-of-scope | needs-revision
   triageReason String
-  reward       Int      @default(0)
-  xpAwarded    Int      @default(0)
+  reward       Int    @default(0)
+  xpAwarded    Int    @default(0)
   createdAt    DateTime @default(now())
   triagedAt    DateTime?
 
@@ -270,7 +270,7 @@ model BountyReport {
 // ---------- GAUNTLET-100 ----------
 
 model GauntletItem {
-  id       String @id // 1..100
+  id       Int    @id // 1..100
   category String // 10 categories x 10
   title    String
   prompt   String
@@ -288,11 +288,11 @@ model GauntletSolve {
   @@unique([userId, itemId])
 }
 
-// ---------- Exam Center (9 certifications incl. the 100-question AOC-900 capstone) ----------
+// ---------- Exam Center (8 certifications incl. the 100-question AOC-900 advanced cert) ----------
 
 model Exam {
   id          Int    @id @default(autoincrement())
-  slug        String @unique // red-101 | ... | gov-701 | mob-801 | aoc-900
+  slug        String @unique // red-101 | ... | gov-701 | aoc-900
   name        String
   cert       String // certification title awarded on pass
   level       String // easy | medium | hard | insane

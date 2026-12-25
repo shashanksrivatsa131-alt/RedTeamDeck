@@ -1,0 +1,11 @@
+import { PrismaClient } from '@prisma/client';
+const p = new PrismaClient();
+const [user] = await p.user.findMany({ where: { isSynthetic: false } });
+const rows = await p.xpLedger.findMany({ where: { userId: user.id }, orderBy: { id: 'asc' } });
+console.log("ALL KEYS:");
+for (const r of rows) console.log(` ${r.idemKey} +${r.amount} @ ${r.createdAt.toISOString()}`);
+console.log("now:", new Date().toISOString());
+console.log("user xp:", user.xp);
+const uach = await p.userAchievement.findMany({ where: { userId: user.id } });
+console.log("achievements:", uach.map(a=>a.achievementId).join(", "));
+await p.$disconnect();

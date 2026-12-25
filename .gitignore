@@ -1,4 +1,4 @@
-# See https://help.github.com/articles/ignoring-files/ for more information about ignoring files.
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
 /node_modules
@@ -28,7 +28,7 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-*.pnpm-debug.log*
+.pnpm-debug.log*
 
 # env files (can opt-in for committing if needed)
 .env*
@@ -52,4 +52,6 @@ dev.log
 /cache/
 /scripts/tmp/
 /scripts/audit-report.json
+/scripts/ui_shots*/
+/.thin-test/
 bun.lock

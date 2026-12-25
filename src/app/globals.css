@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #f7f7f8;
+  --surface: #ffffff;
+  --surface-2: #f1f1f3;
+  --foreground: #17181c;
+  --muted: #5f6470;
+  --edge: #e2e2e6;
+  --edge-strong: #c9c9cf;
+  --accent: #d92d20; /* red */
+  --accent-soft: #fdeceb;
+  --accent-2: #b6251b;
+  --ok: #12805c;
+  --warn: #b25e09;
+  --info: #1f6feb;
+  --term-bg: #101317;
+  --term-fg: #d6e2f0;
+  --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.dark {
+  --background: #0c0d10;
+  --surface: #131418;
+  --surface-2: #1a1c21;
+  --foreground: #e8eaef;
+  --muted: #9299a6;
+  --edge: #23262c;
+  --edge-strong: #383c45;
+  --accent: #ff4d4d;
+  --accent-soft: #2a1315;
+  --accent-2: #ff7a7a;
+  --ok: #3ddc97;
+  --warn: #ffb224;
+  --info: #61a3ff;
+  --term-bg: #0a0c0f;
+  --term-fg: #cfe3f5;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface-2);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-edge: var(--edge);
+  --color-edgestrong: var(--edge-strong);
+  --color-accent: var(--accent);
+  --color-accentsoft: var(--accent-soft);
+  --color-accent2: var(--accent-2);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-info: var(--info);
+  --font-mono: var(--mono);
+}
+
+html, body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scrollbars */
+* { scrollbar-width: thin; scrollbar-color: var(--edge-strong) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: var(--edge-strong); border-radius: 4px; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* Reusable primitives */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  border: 1px solid var(--edge); border-radius: 6px;
+  padding: 1px 8px; font-size: 11px; line-height: 20px;
+  color: var(--muted); white-space: nowrap;
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border-radius: 8px; border: 1px solid var(--edge-strong);
+  padding: 7px 14px; font-weight: 600; font-size: 13px;
+  background: var(--surface); color: var(--foreground);
+  cursor: pointer; transition: 120ms ease;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn-primary {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+}
+.btn-primary:hover { background: var(--accent-2); border-color: var(--accent-2); color: #fff; }
+.btn-sm { padding: 3px 10px; font-size: 12px; border-radius: 6px; }
+.input, .select, .textarea {
+  width: 100%; background: var(--surface); color: var(--foreground);
+  border: 1px solid var(--edge-strong); border-radius: 8px;
+  padding: 7px 10px; font-size: 13px; outline: none;
+}
+.input:focus, .textarea:focus, .select:focus { border-color: var(--accent); }
+.code-block {
+  font-family: var(--mono);
+  background: var(--term-bg); color: var(--term-fg);
+  border-radius: 8px; padding: 12px 14px;
+  font-size: 12.5px; line-height: 1.55;
+  overflow-x: auto; white-space: pre;
+  border: 1px solid var(--edge);
+}
+.prose-red p { margin: 8px 0; line-height: 1.65; }
+
+/* Terminal (xterm.js) */
+.xterm .xterm-viewport { background: var(--term-bg) !important; }
+
+/* Split-screen workspace */
+.workspace-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 1023px) { .workspace-grid { grid-template-columns: 1fr; } }
+
+/* misc */
+.fade-in { animation: fadein 240ms ease; }
+@keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.glow-red { box-shadow: 0 0 24px -6px color-mix(in srgb, var(--accent) 45%, transparent); }
