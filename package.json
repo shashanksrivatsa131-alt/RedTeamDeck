@@ -1,8 +1,8 @@
 {
   "name": "redteamdeck",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
-  "description": "RedTeamDeck — OffSec simulator v3: offensive security training platform (11-path academy, 9 certifications incl. the AOC-900 all-domain capstone, 7 workbenches, CTF arena, bounty hub, achievements + daily ops)",
+  "description": "RedTeamDeck — OffSec simulator v4: offensive security training platform (12-path academy incl. the AI & LLM Red Team path, 9 certifications incl. the AOC-900 all-domain capstone, 7 workbenches, CTF arena, bounty hub, the 10-model AI Council, achievements + daily ops)",
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0 --port 3000",
     "build": "node scripts/prebuild.mjs && next build",
