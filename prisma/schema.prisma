@@ -199,15 +199,15 @@ model CtfMachine {
   attackPath String // public description of the scenario
   stages     String // JSON: [{stage, name, prompt, flag}] — flag SERVER ONLY
   writeup    String // SERVER ONLY (unlocked after all stages)
-  solves     Int    @default(0)
-  order      Int    @default(0)
+  solves     Int     @default(0)
+  order      Int     @default(0)
 }
 
 model MachineStageSolve {
-  id         Int      @id @default(autoincrement())
-  userId     String
+  id          Int      @id @default(autoincrement())
+  userId      String
   machineSlug String
-  stageIdx   Int
+  stageIdx    Int
   xpAwarded   Int      @default(0)
   isBlood     Boolean  @default(false)
   solvedAt    DateTime @default(now())
@@ -258,8 +258,8 @@ model BountyReport {
   description  String
   status       String // triaged-valid | duplicate | out-of-scope | needs-revision
   triageReason String
-  reward       Int    @default(0)
-  xpAwarded    Int    @default(0)
+  reward       Int      @default(0)
+  xpAwarded    Int      @default(0)
   createdAt    DateTime @default(now())
   triagedAt    DateTime?
 
@@ -270,7 +270,7 @@ model BountyReport {
 // ---------- GAUNTLET-100 ----------
 
 model GauntletItem {
-  id       Int    @id // 1..100
+  id       String @id // 1..100
   category String // 10 categories x 10
   title    String
   prompt   String
@@ -475,6 +475,40 @@ model BountyPlaybook {
   practiceLinks String // JSON [{label, href}] — train it here on the platform
   realRefs    String // JSON [{label, url}] — real public references
   xp          Int    @default(0) // informational module, no grading
+}
+
+// ---------- Model Council (v4) ----------
+// Multi-agent AI war room: one operator question, a panel of frontier-model
+// personas answering in parallel, and a chairman synthesis. Sessions and seat
+// answers are persisted for analytics + achievements. Contains no secrets.
+
+model CouncilSession {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  question  String
+  topic     String // intel | code | infra | detection | creative | osint | general
+  mode      String // council | roundtable | duel
+  searched  Boolean  @default(false) // live internet grounding was used
+  xpAwarded Int      @default(0)
+  createdAt DateTime @default(now())
+
+  messages CouncilMessage[]
+
+  @@index([userId])
+}
+
+model CouncilMessage {
+  id        Int      @id @default(autoincrement())
+  sessionId Int
+  session   CouncilSession @relation(fields: [sessionId], references: [id])
+  role      String // model | chair
+  modelKey  String // persona key ("" reserved, "chair" for the chairman)
+  content   String
+  latencyMs Int      @default(0)
+  round     Int      @default(1) // 1 = seats, 2 = chair synthesis
+  createdAt DateTime @default(now())
+
+  @@index([sessionId])
 }
 
 // ---------- XP ledger (idempotency) ----------
