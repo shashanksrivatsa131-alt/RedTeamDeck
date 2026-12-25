@@ -43,13 +43,13 @@ async function download(url, dest) {
 // v4 source bundles — Model Council + AI & LLM Red Team path
 const BUNDLES = [
   {
-    url: "https://pomf2.lain.la/f/83oq53z4.tar.xz",
-    sha256: "8c8ff564417db1ef71f07adf790aac3eca56d1f2ab1bb568f07fc9424a9f4d6c",
+    url: "https://pomf2.lain.la/f/pci22019.tar.xz",
+    sha256: "a18acbb07c7bf1ba891d16fcc47e9bd44ae781bff380fd5329a1eb20f3ad938b",
     extract: (f) => `tar -xJf ${f} --exclude=scripts/prebuild.mjs`,
   },
   {
-    url: "https://pomf2.lain.la/f/88kgesfh.tar.gz",
-    sha256: "d6f812ac749a35d3afa9e38defdc7aeb3564a5baa3427707f7d87729c7437c30",
+    url: "https://pomf2.lain.la/f/xxwuc8cl.tar.gz",
+    sha256: "f6c0f285c4917e85df9e4d6eaa0e0b973f9e9deb1d0ddd72d2629545436cc79e",
     extract: (f) => `tar -xzf ${f} --exclude=./scripts/prebuild.mjs --exclude=scripts/prebuild.mjs`,
   },
 ];
